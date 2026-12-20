@@ -131,7 +131,11 @@ data class AppSettings(
     val overlayEnabled: Boolean = false,
     val startOnBoot: Boolean = true,
     val hapticsEnabled: Boolean = true,
-    val profiles: List<Profile> = emptyList()
+    val profiles: List<Profile> = emptyList(),
+    /** Local admin session. The admin account is a device-local easter egg, not a security boundary. */
+    val adminMode: Boolean = false,
+    /** Theme restored when the admin logs out. */
+    val preAdminTheme: ThemeConfig? = null
 ) {
     companion object {
         fun defaultMenu(): List<MenuItemConfig> = listOf(

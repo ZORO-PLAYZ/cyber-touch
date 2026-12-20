@@ -26,6 +26,7 @@ The app puts a fully customisable floating avatar on top of other apps. Tap it t
 
 ### Motion engine (`AvatarView`, `Choreographer`)
 - Procedural animation driven by a single `Choreographer` frame callback (no per-frame object allocation for glow/shadow; glow and shadow are stacked translucent shapes rather than blur layers).
+- **Frame-rate targeting:** runs at **90 FPS when the display supports 90 Hz or more, otherwise 60 FPS** (assignments use a remainder accumulator, so 90 FPS is also reachable on 120 Hz panels without rounding down to 60). The overlay window also requests a 90 Hz preferred refresh rate as a hint to the system.
 - Effects: idle float/bobbing, blinking, breathing scale, touch squash/bounce, drag tilt, menu-open pulse rings, charging glow pulse, sleeping mode.
 - **Animation presets:** Calm, Energetic, Minimal, Sleepy, Custom. Speed slider (0.2×–2.5×).
 - Loop **pauses automatically when the screen turns off** and resumes on wake, and stops when the overlay is detached/hidden.
@@ -33,18 +34,25 @@ The app puts a fully customisable floating avatar on top of other apps. Tap it t
 
 ### Glass control menu (`MenuActivity`)
 - Translucent edge-to-edge Compose `Activity` opened by the avatar, positioned against the left or right screen edge depending on where the avatar is.
+- The menu activity has an empty task affinity, so tapping the avatar opens **only the quick menu over your current app** and never pulls the Cyber Touch main app to the foreground; dismissing the menu returns you to what you were doing.
 - Live header with mini avatar preview, navigation status and a recording indicator.
 - **Grid mode** (3–5 columns) or **list mode**; three icon styles (**Glass / Solid / Minimal**).
 - Default actions: Home, Back, Recents, Lock, Screenshot, Notifications, Quick Settings, Volume +/−, Brightness, Flashlight, Record, Wi‑Fi, Bluetooth, Mobile Data, Airplane, Apps (in-menu app drawer), Hide Avatar, Settings, plus any number of **custom app shortcuts**.
 - Menu Studio lets you add/remove actions, reorder them, hide individual actions without deleting them, reset to defaults, and add apps from a searchable app picker (loaded live from the launcher query).
 
 ### Customisation studio
-- **Dashboard:** live avatar preview, overlay start/stop, missing-permission hint card, studio shortcuts, behaviour toggles (start on boot, haptics).
+- **Dashboard:** live avatar preview, overlay start/stop, missing-permission hint card, studio shortcuts, behaviour toggles (start on boot, haptics), and a small admin icon for optional owner login.
+- **Clear on/off feedback:** every switch row changes its tint/background and border when active and shows an `ON` / `OFF` label (active rows use the theme's active fill and border), so enabled options are visibly distinct from disabled ones.
 - **Avatar Studio:** live `AvatarView` preview, image picker/removal, size, opacity, shape, border, glow, shadow, touch gesture assignments, snap toggle.
 - **Menu Studio:** layout, columns, action list with reorder/show/hide/remove, add action, add app shortcut, reset.
 - **Motion Engine:** live preview, presets, all animation toggles, float speed.
 - **Theme Studio:** 6 built-in presets (**Cyber Neon, Aurora, Ember, Midnight, Matrix, Solar**), accent/secondary/background swatches, glass opacity, corner radius, glow intensity, icon style, live menu preview, and **saved profiles** (name + apply + delete) that bundle avatar, theme, animation and menu.
 - **Permission Centre:** explains each capability before sending you to the relevant system screen, with live granted/not-set status that refreshes whenever you return to the app.
+
+### Admin mode (optional, device-local)
+- A login page is reachable from the admin icon in the dashboard header. Normal users never need to sign in.
+- Signing in with the owner account (`Aizen`) switches the whole app and control menu to the **White Gold** theme (light cream-white surfaces, deep-gold text/borders, gold accents) and restores the previous theme when signing out.
+- The credential is stored locally only as a salted SHA-256 hash (`AdminAuth.kt`); there is no server or network call. The credential check is an on-device personalisation lock, not a cryptographic security boundary.
 
 ### Persistence
 - All settings are stored as a single JSON document in **Preferences DataStore** (`kotlinx-serialization`).
@@ -86,6 +94,7 @@ app/src/main/java/com/cybertouch/
 ├── CyberTouchApp.kt                  Application, DataStore repo, notification channels
 ├── core/
 │   ├── AppShortcutLoader.kt          Launcher query + launch app
+│   ├── DisplayUtils.kt               60/90 FPS refresh-rate targeting
 │   ├── ImageStore.kt                 Copy picked image/GIF into private storage
 │   ├── MediaStoreUtils.kt            Save screenshots, prepare/finalize recordings
 │   ├── NotificationHelper.kt         Channels + overlay/capture notifications
@@ -106,11 +115,12 @@ app/src/main/java/com/cybertouch/
     ├── MainActivity.kt               Edge-to-edge Compose host + bottom navigation
     ├── MainViewModel.kt              MVVM state/actions for the studio
     ├── ActionVisuals.kt              Action icons + mechanism notes
+    ├── AdminAuth.kt                  Salted SHA-256 owner credential check
     ├── PermissionState.kt            Live permission reader (refreshes on resume)
     ├── UiUtils.kt                    Toast helper
     ├── theme/                        Colors, typography, Material theme, LocalThemeConfig
     ├── components/                   Glass cards, sliders, pickers, dialogs, AvatarPreview
-    ├── screens/                      Dashboard, Avatar, MenuEditor, Animation, Theme, Permissions
+    ├── screens/                      Dashboard, Avatar, MenuEditor, Animation, Theme, Permissions, AdminLogin
     └── menu/
         ├── MenuActivity.kt           Translucent menu activity + outcome handling
         ├── MenuViewModel.kt          Settings + installed apps state
@@ -188,7 +198,10 @@ You will need to configure a signing config to install the release APK. R8 minif
 - [ ] Screenshots: Android 11+ with accessibility connected saves without dialog; cancel projection dialog gives clear feedback; Android 10 and below shows consent dialog.
 - [ ] Screen recording: consent dialog → REC pill in menu → Stop from menu or notification → MP4 saved to `Movies/CyberTouch`; video-only.
 - [ ] Import PNG/JPG/WEBP and an animated GIF in Avatar Studio; resize, shape, border, glow, shadow; preview matches overlay.
-- [ ] Motion presets and toggles; confirm animation stops when screen is off (check via battery/visual after wake).
+- [ ] Motion presets and toggles; confirm animation stops when screen is off (check via battery/visual after wake). On a 90 Hz+ panel check the avatar stays smooth at ~90 FPS (Developer options → Profile HWUI rendering / GPU rendering profile if available to inspect).
+- [ ] Open the admin page from the dashboard header, sign in as `Aizen`, confirm the White Gold theme applies across the studio and menu, then sign out and confirm the previous theme returns.
+- [ ] Toggling any switch visibly changes its row fill/border and shows `ON`/`OFF`; verify each toggle persists after killing and reopening the app.
+- [ ] Tap the avatar from another app: only the control menu should appear over that app — the Cyber Touch main app must not open; dismissing the menu returns to the previous app.
 - [ ] Menu Studio: add/remove/reorder/hide actions, add custom app shortcut, reset defaults; hidden actions stay hidden in the menu.
 - [ ] Theme presets + custom colours + profiles save/apply/delete.
 - [ ] Wi‑Fi/Bluetooth/Mobile data/Airplane actions open the corresponding system settings screens (documented OS restriction).

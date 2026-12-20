@@ -19,6 +19,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import com.cybertouch.core.DisplayUtils
 import com.cybertouch.data.AvatarConfig
 import com.cybertouch.data.AvatarShape
 import com.cybertouch.data.DoubleTapAction
@@ -77,6 +78,8 @@ class AvatarView(context: Context) : View(context) {
     private var attached = false
     private var screenOn = true
     private var lastFrameNanos = 0L
+    private var frameIntervalNanos = 0L
+    private var renderAccumulatorNanos = 0L
     private var animTimeMs = 0f
     private var pressScale = 1f
     private var pressTarget = 1f
@@ -217,8 +220,20 @@ class AvatarView(context: Context) : View(context) {
     private val frameCallback: Choreographer.FrameCallback = Choreographer.FrameCallback { frameTimeNanos ->
         if (!animating) return@FrameCallback
         if (lastFrameNanos == 0L) lastFrameNanos = frameTimeNanos
-        val dt = ((frameTimeNanos - lastFrameNanos) / 1_000_000f).coerceIn(0f, 64f)
+        val elapsed = frameTimeNanos - lastFrameNanos
         lastFrameNanos = frameTimeNanos
+        if (elapsed > 0L) renderAccumulatorNanos += elapsed
+
+        // Target 90 FPS when the panel supports it, otherwise 60 FPS. The accumulator
+        // avoids resetting the remainder each frame so 90 FPS is also reachable on a
+        // 120 Hz panel (3 rendered frames per 4 vsyncs) instead of rounding down to 60.
+        val interval = frameIntervalNanos
+        if (interval > 0L && renderAccumulatorNanos + 500_000L < interval) {
+            Choreographer.getInstance().postFrameCallback(frameCallback)
+            return@FrameCallback
+        }
+        val dt = (renderAccumulatorNanos / 1_000_000f).coerceIn(0f, 64f)
+        if (interval > 0L) renderAccumulatorNanos -= interval else renderAccumulatorNanos = 0L
         animTimeMs += dt
         step(dt)
         invalidate()
@@ -229,6 +244,8 @@ class AvatarView(context: Context) : View(context) {
         if (animating) return
         animating = true
         lastFrameNanos = 0L
+        renderAccumulatorNanos = 0L
+        frameIntervalNanos = 1_000_000_000L / DisplayUtils.targetFps(context)
         Choreographer.getInstance().postFrameCallback(frameCallback)
     }
 
@@ -237,6 +254,7 @@ class AvatarView(context: Context) : View(context) {
         animating = false
         Choreographer.getInstance().removeFrameCallback(frameCallback)
         lastFrameNanos = 0L
+        renderAccumulatorNanos = 0L
     }
 
     private fun step(dt: Float) {

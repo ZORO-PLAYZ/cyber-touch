@@ -1,6 +1,5 @@
 package com.cybertouch.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,26 +54,26 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.cybertouch.ui.theme.CyberDim
-import com.cybertouch.ui.theme.CyberMuted
-import com.cybertouch.ui.theme.CyberWhite
+import com.cybertouch.ui.theme.LocalCyberPalette
 import com.cybertouch.ui.theme.LocalThemeConfig
 import com.cybertouch.ui.theme.blend
-import com.cybertouch.ui.theme.toColor
 
-/** Full-screen dark canvas with neon aurora glows and a faint technical grid. */
+/** Full-screen themed canvas with neon/aurora glows and a faint technical grid. */
 @Composable
 fun CyberBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = Color(theme.accent)
     val secondary = Color(theme.secondary)
+    val glow = if (palette.isLight) 0.5f else 1f
     Box(modifier.fillMaxSize().background(Color(theme.background))) {
         Canvas(Modifier.matchParentSize()) {
             drawRect(
                 Brush.verticalGradient(
                     listOf(
-                        accent.copy(alpha = 0.07f),
+                        accent.copy(alpha = 0.07f * glow),
                         Color.Transparent,
-                        secondary.copy(alpha = 0.07f)
+                        secondary.copy(alpha = 0.07f * glow)
                     )
                 )
             )
@@ -82,7 +81,7 @@ fun CyberBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
             val r1 = size.width * 0.95f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(accent.copy(alpha = 0.22f), Color.Transparent),
+                    listOf(accent.copy(alpha = 0.22f * glow), Color.Transparent),
                     center = c1, radius = r1
                 ),
                 radius = r1, center = c1
@@ -91,7 +90,7 @@ fun CyberBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
             val r2 = size.width * 0.85f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(secondary.copy(alpha = 0.13f), Color.Transparent),
+                    listOf(secondary.copy(alpha = 0.13f * glow), Color.Transparent),
                     center = c2, radius = r2
                 ),
                 radius = r2, center = c2
@@ -100,21 +99,20 @@ fun CyberBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
             val r3 = size.width * 0.95f
             drawCircle(
                 Brush.radialGradient(
-                    listOf(accent.copy(alpha = 0.09f), Color.Transparent),
+                    listOf(accent.copy(alpha = 0.09f * glow), Color.Transparent),
                     center = c3, radius = r3
                 ),
                 radius = r3, center = c3
             )
             val step = 46.dp.toPx()
-            val lineColor = Color.White.copy(alpha = 0.022f)
             var x = step / 2f
             while (x < size.width) {
-                drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f)
+                drawLine(palette.gridLine, Offset(x, 0f), Offset(x, size.height), 1f)
                 x += step
             }
             var y = step / 2f
             while (y < size.height) {
-                drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f)
+                drawLine(palette.gridLine, Offset(0f, y), Offset(size.width, y), 1f)
                 y += step
             }
         }
@@ -131,18 +129,18 @@ fun GlassCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = highlight ?: Color(theme.accent)
     val shape = RoundedCornerShape(cornerRadius.dp)
-    val surface = Color(theme.background).copy(alpha = (0.30f + theme.glassAlpha * 0.45f).coerceIn(0.2f, 0.9f))
     Column(
         modifier = modifier
             .clip(shape)
-            .background(surface)
+            .background(palette.glassFill)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.085f),
-                        Color.White.copy(alpha = 0.02f),
+                        palette.glassHighlight,
+                        Color.Transparent,
                         accent.copy(alpha = 0.05f)
                     )
                 )
@@ -152,8 +150,8 @@ fun GlassCard(
                 brush = Brush.linearGradient(
                     listOf(
                         accent.copy(alpha = 0.42f),
-                        Color.White.copy(alpha = 0.10f),
-                        Color.White.copy(alpha = 0.03f)
+                        palette.glassBorder,
+                        Color.Transparent
                     )
                 ),
                 shape = shape
@@ -174,18 +172,19 @@ fun GradientActionButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 14.dp)
 ) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = Color(theme.accent)
     val secondary = Color(theme.secondary)
     val shape = RoundedCornerShape(18.dp)
     val bgBrush = when {
-        !enabled -> Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.07f)))
-        secondaryStyle -> Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.05f)))
+        !enabled -> Brush.horizontalGradient(listOf(palette.chipFill, palette.chipFill))
+        secondaryStyle -> Brush.horizontalGradient(listOf(palette.chipFill, palette.chipFill))
         else -> Brush.horizontalGradient(listOf(accent, secondary))
     }
     val fg = when {
-        !enabled -> CyberDim
-        secondaryStyle -> CyberWhite
-        else -> Color(0xFF02060A)
+        !enabled -> palette.onSurfaceDim
+        secondaryStyle -> palette.onSurface
+        else -> palette.onAccent
     }
     Row(
         modifier = modifier
@@ -193,7 +192,7 @@ fun GradientActionButton(
             .background(bgBrush)
             .border(
                 1.dp,
-                if (secondaryStyle) Color.White.copy(alpha = 0.14f) else Color.Transparent,
+                if (secondaryStyle) palette.chipBorder else Color.Transparent,
                 shape
             )
             .clickable(enabled = enabled, onClick = onClick)
@@ -224,6 +223,7 @@ fun ScreenHeader(
     trailing: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalCyberPalette.current
     val accent = Color(LocalThemeConfig.current.accent)
     Row(
         modifier = modifier.fillMaxWidth().padding(top = 6.dp, bottom = 14.dp),
@@ -234,12 +234,12 @@ fun ScreenHeader(
                 Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.06f))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape)
+                    .background(palette.chipFill)
+                    .border(1.dp, palette.chipBorder, CircleShape)
                     .clickable { onBack() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = CyberWhite)
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = palette.onSurface)
             }
             Spacer(Modifier.width(12.dp))
         }
@@ -247,7 +247,7 @@ fun ScreenHeader(
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,
-                color = CyberWhite,
+                color = palette.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -255,7 +255,7 @@ fun ScreenHeader(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = CyberMuted,
+                    color = palette.onSurfaceMuted,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
@@ -282,13 +282,14 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun StatusPill(text: String, active: Boolean, modifier: Modifier = Modifier) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = Color(theme.accent)
     val pillShape = RoundedCornerShape(50)
     Row(
         modifier = modifier
             .clip(pillShape)
-            .background(if (active) accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.05f))
-            .border(1.dp, if (active) accent.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.08f), pillShape)
+            .background(if (active) accent.copy(alpha = 0.16f) else palette.chipFill)
+            .border(1.dp, if (active) accent.copy(alpha = 0.46f) else palette.chipBorder, pillShape)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -296,13 +297,13 @@ fun StatusPill(text: String, active: Boolean, modifier: Modifier = Modifier) {
             Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(if (active) accent else CyberDim)
+                .background(if (active) accent else palette.onSurfaceDim)
         )
         Spacer(Modifier.width(6.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.7.sp),
-            color = if (active) accent else CyberMuted,
+            color = if (active) accent else palette.onSurfaceMuted,
             maxLines = 1
         )
     }
@@ -319,10 +320,11 @@ fun ConfigSlider(
     steps: Int = 0
 ) {
     val accent = Color(LocalThemeConfig.current.accent)
+    val palette = LocalCyberPalette.current
     var local by remember(value) { mutableFloatStateOf(value) }
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = CyberWhite)
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = palette.onSurface)
             Text(valueText(local), style = MaterialTheme.typography.labelLarge, color = accent)
         }
         Slider(
@@ -334,7 +336,7 @@ fun ConfigSlider(
             colors = SliderDefaults.colors(
                 thumbColor = accent,
                 activeTrackColor = accent,
-                inactiveTrackColor = Color.White.copy(alpha = 0.12f),
+                inactiveTrackColor = palette.trackInactive,
                 activeTickColor = Color.Transparent,
                 inactiveTickColor = Color.Transparent
             ),
@@ -353,13 +355,22 @@ fun ToggleRow(
     enabled: Boolean = true,
     icon: ImageVector? = null
 ) {
-    val accent = Color(LocalThemeConfig.current.accent)
+    val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
+    val accent = Color(theme.accent)
+    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shape)
+            .background(if (checked) palette.activeFill else Color.Transparent)
+            .border(
+                1.dp,
+                if (checked) palette.activeBorder else Color.Transparent,
+                shape
+            )
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(vertical = 7.dp, horizontal = 2.dp),
+            .padding(vertical = 7.dp, horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
@@ -367,10 +378,15 @@ fun ToggleRow(
                 Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.12f)),
+                    .background(accent.copy(alpha = if (checked) 0.22f else 0.12f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = if (enabled) accent else palette.onSurfaceDim,
+                    modifier = Modifier.size(19.dp)
+                )
             }
             Spacer(Modifier.width(12.dp))
         }
@@ -378,28 +394,34 @@ fun ToggleRow(
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
-                color = if (enabled) CyberWhite else CyberDim
+                color = if (enabled) palette.onSurface else palette.onSurfaceDim
             )
             if (subtitle != null) {
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = CyberMuted,
+                    color = palette.onSurfaceMuted,
                     modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = if (checked) "ON" else "OFF",
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+            color = if (checked) accent else palette.onSurfaceDim
+        )
+        Spacer(Modifier.width(8.dp))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF02060A),
+                checkedThumbColor = palette.onAccent,
                 checkedTrackColor = accent,
-                uncheckedThumbColor = CyberMuted,
-                uncheckedTrackColor = Color.White.copy(alpha = 0.10f),
-                uncheckedBorderColor = Color.White.copy(alpha = 0.16f),
+                uncheckedThumbColor = palette.onSurfaceMuted,
+                uncheckedTrackColor = palette.trackInactive,
+                uncheckedBorderColor = palette.chipBorder,
                 checkedBorderColor = Color.Transparent
             )
         )
@@ -413,14 +435,15 @@ fun SegmentedSelector(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalCyberPalette.current
     val accent = Color(LocalThemeConfig.current.accent)
     val outer = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(outer)
-            .background(Color.White.copy(alpha = 0.045f))
-            .border(1.dp, Color.White.copy(alpha = 0.08f), outer)
+            .background(palette.chipFill)
+            .border(1.dp, palette.chipBorder, outer)
             .padding(4.dp)
     ) {
         options.forEachIndexed { index, label ->
@@ -429,10 +452,10 @@ fun SegmentedSelector(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(if (selected) accent.copy(alpha = 0.18f) else Color.Transparent)
+                    .background(if (selected) palette.activeFill else Color.Transparent)
                     .border(
                         1.dp,
-                        if (selected) accent.copy(alpha = 0.50f) else Color.Transparent,
+                        if (selected) palette.activeBorder else Color.Transparent,
                         RoundedCornerShape(12.dp)
                     )
                     .clickable { onSelect(index) }
@@ -442,7 +465,7 @@ fun SegmentedSelector(
                 Text(
                     text = label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (selected) accent else CyberMuted,
+                    color = if (selected) accent else palette.onSurfaceMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -458,6 +481,7 @@ fun ColorSwatchRow(
     onSelect: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalCyberPalette.current
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -471,7 +495,7 @@ fun ColorSwatchRow(
                     .background(Color(argb))
                     .border(
                         width = if (isSelected) 3.dp else 1.dp,
-                        color = if (isSelected) Color.White else Color.White.copy(alpha = 0.20f),
+                        color = if (isSelected) palette.onSurface else palette.chipBorder,
                         shape = CircleShape
                     )
                     .clickable { onSelect(argb) }
@@ -490,17 +514,18 @@ fun <T> DropdownSetting(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val palette = LocalCyberPalette.current
     val accent = Color(LocalThemeConfig.current.accent)
     Column(modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = CyberMuted)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = palette.onSurfaceMuted)
         Spacer(Modifier.height(6.dp))
         Box {
             Row(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Color.White.copy(alpha = 0.05f))
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(14.dp))
+                    .background(palette.chipFill)
+                    .border(1.dp, palette.chipBorder, RoundedCornerShape(14.dp))
                     .clickable { expanded = true }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -508,7 +533,7 @@ fun <T> DropdownSetting(
                 Text(
                     optionLabel(selected),
                     style = MaterialTheme.typography.titleSmall,
-                    color = CyberWhite,
+                    color = palette.onSurface,
                     modifier = Modifier.weight(1f)
                 )
                 Icon(Icons.Rounded.ExpandMore, null, tint = accent)
@@ -516,11 +541,11 @@ fun <T> DropdownSetting(
             DropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
-                modifier = Modifier.background(Color(0xFF0D1522))
+                modifier = Modifier.background(palette.glassFillStrong)
             ) {
                 options.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(optionLabel(option), color = CyberWhite) },
+                        text = { Text(optionLabel(option), color = palette.onSurface) },
                         onClick = {
                             expanded = false
                             onSelect(option)
@@ -540,6 +565,7 @@ fun CyberDialog(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = Color(theme.accent)
     val shape = RoundedCornerShape(theme.cornerRadius.dp)
     Dialog(onDismissRequest = onDismiss) {
@@ -547,20 +573,20 @@ fun CyberDialog(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(Color(theme.background).copy(alpha = 0.97f))
+                .background(palette.glassFillStrong)
                 .border(
                     1.dp,
                     Brush.linearGradient(
-                        listOf(accent.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f))
+                        listOf(accent.copy(alpha = 0.55f), palette.glassBorder)
                     ),
                     shape
                 )
                 .padding(20.dp)
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = CyberWhite)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = palette.onSurface)
             if (message != null) {
                 Spacer(Modifier.height(8.dp))
-                Text(message, style = MaterialTheme.typography.bodyMedium, color = CyberMuted)
+                Text(message, style = MaterialTheme.typography.bodyMedium, color = palette.onSurfaceMuted)
             }
             Spacer(Modifier.height(14.dp))
             content()
@@ -580,10 +606,11 @@ fun DialogActions(content: @Composable RowScope.() -> Unit) {
 
 @Composable
 fun DialogTextButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val palette = LocalCyberPalette.current
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
-        color = CyberMuted,
+        color = palette.onSurfaceMuted,
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() }
@@ -594,6 +621,7 @@ fun DialogTextButton(text: String, modifier: Modifier = Modifier, onClick: () ->
 @Composable
 fun DialogPrimaryButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val theme = LocalThemeConfig.current
+    val palette = LocalCyberPalette.current
     val accent = Color(theme.accent)
     val secondary = Color(theme.secondary)
     Row(
@@ -606,7 +634,7 @@ fun DialogPrimaryButton(text: String, modifier: Modifier = Modifier, onClick: ()
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = Color(0xFF02060A),
+            color = palette.onAccent,
             fontWeight = FontWeight.Bold
         )
     }
@@ -614,13 +642,19 @@ fun DialogPrimaryButton(text: String, modifier: Modifier = Modifier, onClick: ()
 
 /** A named badge + value pair used across dashboard and permission cards. */
 @Composable
-fun MetaRow(label: String, value: String, valueColor: Color = CyberWhite, modifier: Modifier = Modifier) {
+fun MetaRow(label: String, value: String, valueColor: Color? = null, modifier: Modifier = Modifier) {
+    val palette = LocalCyberPalette.current
     Row(
         modifier.fillMaxWidth().padding(vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = CyberMuted)
-        Text(value, style = MaterialTheme.typography.labelMedium, color = valueColor, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = palette.onSurfaceMuted)
+        Text(
+            value,
+            style = MaterialTheme.typography.labelMedium,
+            color = valueColor ?: palette.onSurface,
+            maxLines = 1
+        )
     }
 }

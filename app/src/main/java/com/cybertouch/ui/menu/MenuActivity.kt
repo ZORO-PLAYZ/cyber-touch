@@ -1,5 +1,6 @@
 package com.cybertouch.ui.menu
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color as AndroidColor
@@ -16,12 +17,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cybertouch.CyberTouchApp
 import com.cybertouch.core.AppShortcutLoader
@@ -34,6 +38,7 @@ import com.cybertouch.service.FloatingAvatarService
 import com.cybertouch.service.ScreenCaptureService
 import com.cybertouch.ui.MainActivity
 import com.cybertouch.ui.theme.CyberTouchTheme
+import com.cybertouch.ui.theme.isLightTheme
 import com.cybertouch.ui.toast
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,6 +70,15 @@ class MenuActivity : ComponentActivity() {
         val viewModel: MenuViewModel by viewModels()
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val lightTheme = isLightTheme(settings.theme)
+            val view = LocalView.current
+            SideEffect {
+                val window = (view.context as? Activity)?.window ?: return@SideEffect
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = lightTheme
+                    isAppearanceLightNavigationBars = lightTheme
+                }
+            }
             CyberTouchTheme(settings.theme) {
                 MenuActivityContent(
                     viewModel = viewModel,

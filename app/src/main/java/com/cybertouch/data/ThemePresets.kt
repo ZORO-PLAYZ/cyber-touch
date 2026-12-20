@@ -61,19 +61,37 @@ object ThemePresets {
         )
     )
 
+    /** Admin-only white & gold theme. Kept separate so it does not appear for normal users. */
+    val adminGold: Preset = Preset(
+        "white_gold", "White Gold",
+        ThemeConfig(
+            name = "White Gold",
+            accent = 0xFF9C7A1E,
+            secondary = 0xFFD4AF37,
+            background = 0xFFFFFDF7,
+            glassAlpha = 0.82f,
+            cornerRadius = 26,
+            iconStyle = IconStyle.GLASS,
+            glowIntensity = 0.9f
+        )
+    )
+
     val accentSwatches: List<Long> = listOf(
         0xFF00E5FF, 0xFF5CFFC8, 0xFF4DFF7C, 0xFFFFD166,
-        0xFFFF7A45, 0xFFFF3D81, 0xFFC084FC, 0xFF8EA2FF
+        0xFFFF7A45, 0xFFFF3D81, 0xFFC084FC, 0xFF8EA2FF,
+        0xFF9C7A1E, 0xFFD4AF37
     )
 
     val secondarySwatches: List<Long> = listOf(
         0xFFB14EFF, 0xFF12B8FF, 0xFF00E5FF, 0xFFFF3D81,
-        0xFFFF8A3D, 0xFF34D399, 0xFFFF5C8A, 0xFFFFFFFF
+        0xFFFF8A3D, 0xFF34D399, 0xFFFF5C8A, 0xFFFFFFFF,
+        0xFFD4AF37, 0xFF6B4E0E
     )
 
     val backgrounds: List<Long> = listOf(
         0xFF05070C, 0xFF04110F, 0xFF12070A, 0xFF070912,
-        0xFF030B07, 0xFF0F0B05, 0xFF0C0C10, 0xFF000000
+        0xFF030B07, 0xFF0F0B05, 0xFF0C0C10, 0xFF000000,
+        0xFFF7F2E3, 0xFFFFFFFF
     )
 }
 

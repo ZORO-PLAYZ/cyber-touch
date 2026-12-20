@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Face
@@ -135,14 +137,35 @@ fun DashboardScreen(
             title = "CYBER TOUCH",
             subtitle = "Assistive intelligence for your screen",
             trailing = {
-                Box(
-                    Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onNavigate("permissions") },
-                    contentAlignment = Alignment.Center
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Rounded.Shield, "Permissions", tint = accent)
+                    Box(
+                        Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (settings.adminMode) accent.copy(alpha = 0.18f) else Color.Transparent
+                            )
+                            .clickable { onNavigate("admin") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Rounded.AdminPanelSettings,
+                            if (settings.adminMode) "Admin signed in" else "Admin login",
+                            tint = if (settings.adminMode) accent else CyberMuted
+                        )
+                    }
+                    Box(
+                        Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { onNavigate("permissions") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Shield, "Permissions", tint = accent)
+                    }
                 }
             }
         )
@@ -176,6 +199,7 @@ fun DashboardScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatusPill("OVERLAY", perms.overlay)
                 StatusPill("NAV ACTIONS", perms.accessibility)
+                if (settings.adminMode) StatusPill("ADMIN · AIZEN", true)
             }
             Spacer(Modifier.height(14.dp))
             if (perms.serviceRunning) {

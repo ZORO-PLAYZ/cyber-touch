@@ -26,6 +26,7 @@ import android.widget.Toast
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.cybertouch.CyberTouchApp
+import com.cybertouch.core.DisplayUtils
 import com.cybertouch.core.NotificationHelper
 import com.cybertouch.data.AvatarConfig
 import com.cybertouch.data.DoubleTapAction
@@ -215,6 +216,7 @@ class FloatingAvatarService : Service() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun addAvatar() {
         val pad = (PAD_DP * density()).roundToInt()
         viewSize = (config.sizeDp * density()).roundToInt() + pad * 2
@@ -237,6 +239,9 @@ class FloatingAvatarService : Service() {
                 layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
+            // Hint the display to settle at 90 Hz when the panel supports it. The view's
+            // frame scheduler still caps the animation at 90 FPS (or 60 FPS otherwise).
+            preferredRefreshRate = DisplayUtils.preferredRefreshRate(this@FloatingAvatarService)
         }
         val view = AvatarView(this).apply {
             setListener(createListener())

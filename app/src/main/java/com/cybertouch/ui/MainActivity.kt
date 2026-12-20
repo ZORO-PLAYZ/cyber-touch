@@ -1,5 +1,6 @@
 package com.cybertouch.ui
 
+import android.app.Activity
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -33,12 +34,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -54,6 +57,7 @@ import com.cybertouch.core.PermissionUtils
 import com.cybertouch.data.ThemeConfig
 import com.cybertouch.service.FloatingAvatarService
 import com.cybertouch.ui.components.CyberBackground
+import com.cybertouch.ui.screens.AdminLoginScreen
 import com.cybertouch.ui.screens.AnimationScreen
 import com.cybertouch.ui.screens.AvatarScreen
 import com.cybertouch.ui.screens.DashboardScreen
@@ -63,6 +67,8 @@ import com.cybertouch.ui.screens.ThemeScreen
 import com.cybertouch.ui.theme.CyberMuted
 import com.cybertouch.ui.theme.CyberWhite
 import com.cybertouch.ui.theme.CyberTouchTheme
+import com.cybertouch.ui.theme.isLightTheme
+import androidx.core.view.WindowCompat
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -78,6 +84,15 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
+            val lightTheme = isLightTheme(settings.theme)
+            val view = LocalView.current
+            SideEffect {
+                val window = (view.context as? Activity)?.window ?: return@SideEffect
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = lightTheme
+                    isAppearanceLightNavigationBars = lightTheme
+                }
+            }
             CyberTouchTheme(settings.theme) {
                 CyberBackground {
                     AppScaffold(viewModel = viewModel, theme = settings.theme)
@@ -138,8 +153,8 @@ private fun AppScaffold(viewModel: MainViewModel, theme: ThemeConfig) {
                     viewModel = viewModel,
                     settings = settings,
                     onNavigate = { target ->
-                        if (target == "permissions") {
-                            navController.navigate("permissions") { launchSingleTop = true }
+                        if (target == "permissions" || target == "admin") {
+                            navController.navigate(target) { launchSingleTop = true }
                         } else {
                             navController.navigateTab(target)
                         }
@@ -155,9 +170,24 @@ private fun AppScaffold(viewModel: MainViewModel, theme: ThemeConfig) {
                     if (!navController.popBackStack()) navController.navigate("home")
                 }
             }
+            composable("admin") {
+                AdminLoginScreen(
+                    viewModel = viewModel,
+                    settings = settings,
+                    onBack = {
+                        if (!navController.popBackStack()) navController.navigate("home")
+                    },
+                    onLoggedIn = {
+                        navController.navigate("home") {
+                            popUpTo("home") { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
         }
 
-        if (currentRoute != "permissions") {
+        if (currentRoute != "permissions" && currentRoute != "admin") {
             BottomBar(
                 currentRoute = currentRoute,
                 theme = theme,

@@ -1,5 +1,7 @@
 package com.cybertouch.ui.theme
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 
@@ -19,8 +21,18 @@ fun Color.blend(other: Color, fraction: Float): Color {
     )
 }
 
-val CyberWhite = Color(0xFFEAF5FF)
-val CyberMuted = Color(0xFF8FA6BE)
-val CyberDim = Color(0xFF5E7389)
+/**
+ * Text colours follow the active theme. Dark themes use the original cool neon whites;
+ * the admin White Gold theme uses deep warm browns so text stays readable on cream.
+ */
+val CyberWhite: Color
+    @Composable @ReadOnlyComposable get() = LocalCyberPalette.current.onSurface
+
+val CyberMuted: Color
+    @Composable @ReadOnlyComposable get() = LocalCyberPalette.current.onSurfaceMuted
+
+val CyberDim: Color
+    @Composable @ReadOnlyComposable get() = LocalCyberPalette.current.onSurfaceDim
+
 val CyberDanger = Color(0xFFFF5C7A)
 val CyberSuccess = Color(0xFF4DFF9B)

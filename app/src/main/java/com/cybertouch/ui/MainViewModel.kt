@@ -13,6 +13,7 @@ import com.cybertouch.data.AvatarConfig
 import com.cybertouch.data.MenuItemConfig
 import com.cybertouch.data.Profile
 import com.cybertouch.data.ThemeConfig
+import com.cybertouch.data.ThemePresets
 import com.cybertouch.service.FloatingAvatarService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,6 +86,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 accent = preset.accent,
                 secondary = preset.secondary,
                 background = preset.background
+            )
+        }
+    }
+
+    // ----------------------------------------------------------------- Admin
+
+    /**
+     * Verifies the device-local admin credentials and, on success, applies the white &
+     * gold admin theme while remembering the previous theme so logout can restore it.
+     */
+    fun loginAdmin(username: String, password: String, onResult: (Boolean) -> Unit) {
+        if (!AdminAuth.verify(username, password)) {
+            onResult(false)
+            return
+        }
+        viewModelScope.launch {
+            repo.update { s ->
+                if (s.adminMode) {
+                    s
+                } else {
+                    val gold = ThemePresets.adminGold.theme
+                    s.copy(
+                        adminMode = true,
+                        preAdminTheme = s.theme,
+                        theme = s.theme.copy(
+                            name = gold.name,
+                            accent = gold.accent,
+                            secondary = gold.secondary,
+                            background = gold.background,
+                            glassAlpha = gold.glassAlpha,
+                            cornerRadius = gold.cornerRadius,
+                            iconStyle = gold.iconStyle,
+                            glowIntensity = gold.glowIntensity
+                        )
+                    )
+                }
+            }
+            onResult(true)
+        }
+    }
+
+    fun logoutAdmin() {
+        update { s ->
+            s.copy(
+                adminMode = false,
+                theme = s.preAdminTheme ?: ThemeConfig(),
+                preAdminTheme = null
             )
         }
     }
