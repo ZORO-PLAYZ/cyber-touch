@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cyber Touch</string>
+    <string name="accessibility_label">Cyber Touch Navigation</string>
+    <string name="accessibility_description">Lets the Cyber Touch avatar perform Home, Back, Recents, notification shade, Quick Settings, lock screen and screenshot actions on your behalf. Cyber Touch never reads your screen content.</string>
+
+    <string name="overlay_channel_name">Floating avatar</string>
+    <string name="overlay_channel_description">Keeps the Cyber Touch avatar available above other apps.</string>
+    <string name="capture_channel_name">Screen capture</string>
+    <string name="capture_channel_description">Shows progress while taking a screenshot or recording the screen.</string>
+
+    <string name="overlay_notification_title">Cyber Touch is active</string>
+    <string name="overlay_notification_text">Tap the avatar to open your controls</string>
+    <string name="capture_notification_title">Cyber Touch capture</string>
+    <string name="capture_notification_text">Screen capture is running…</string>
+    <string name="notification_action_hide">Hide</string>
+    <string name="notification_action_stop">Stop</string>
+</resources>

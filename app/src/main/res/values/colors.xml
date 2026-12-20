@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cyber_background">#05070C</color>
+    <color name="cyber_accent">#00E5FF</color>
+    <color name="cyber_icon_background">#05070C</color>
+    <color name="transparent">#00000000</color>
+</resources>
