@@ -13,9 +13,14 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.content.res.Configuration
 import android.graphics.PixelFormat
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Gravity
@@ -28,6 +33,7 @@ import androidx.core.content.ContextCompat
 import com.cybertouch.CyberTouchApp
 import com.cybertouch.core.DisplayUtils
 import com.cybertouch.core.NotificationHelper
+import com.cybertouch.data.AdminConfig
 import com.cybertouch.data.AvatarConfig
 import com.cybertouch.data.DoubleTapAction
 import com.cybertouch.data.LongPressAction
@@ -42,6 +48,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * Persistent, lightweight foreground service that hosts the floating avatar overlay.
@@ -90,6 +97,29 @@ class FloatingAvatarService : Service() {
     private var charging = false
     private var bounds = ScreenBounds(1080, 1920, 0, 0)
     private var lastNotificationAccent: Long = 0L
+    private var adminMode = false
+    private var adminConfig = AdminConfig()
+    private var sensorManager: SensorManager? = null
+    private var shakeRegistered = false
+    private var shakeWanted = false
+    private var lastShakeAt = 0L
+
+    private val shakeListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (!screenOn || event.values.size < 3) return
+            val x = event.values[0]
+            val y = event.values[1]
+            val z = event.values[2]
+            val g = sqrt(x * x + y * y + z * z)
+            if (g < 16f) return
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastShakeAt < 1500L) return
+            lastShakeAt = now
+            toggleMenu()
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -194,6 +224,9 @@ class FloatingAvatarService : Service() {
                 config = s.avatar
                 theme = s.theme
                 haptics = s.hapticsEnabled
+                adminMode = s.adminMode
+                adminConfig = s.admin
+                syncShakeListener()
                 if (first) {
                     xRatio = s.avatar.xRatio
                     yRatio = s.avatar.yRatio
@@ -376,11 +409,20 @@ class FloatingAvatarService : Service() {
 
     private fun handleTap() {
         when (config.tapAction) {
-            TapAction.OPEN_MENU -> openMenu()
+            TapAction.OPEN_MENU -> toggleMenu()
             TapAction.HOME -> navigate(AccessibilityService.GLOBAL_ACTION_HOME)
             TapAction.BACK -> navigate(AccessibilityService.GLOBAL_ACTION_BACK)
             TapAction.NONE -> Unit
         }
+    }
+
+    /**
+     * First activation opens the control menu; tapping the avatar again closes that same
+     * menu instead of re-opening it. Applies in both normal and admin modes.
+     */
+    private fun toggleMenu() {
+        if (MenuActivity.closeIfOpen()) return
+        openMenu()
     }
 
     private fun navigate(action: Int) {
@@ -392,7 +434,7 @@ class FloatingAvatarService : Service() {
     private fun handleDoubleTap() {
         when (config.doubleTapAction) {
             DoubleTapAction.LOCK_SCREEN -> lockOrHint()
-            DoubleTapAction.OPEN_MENU -> openMenu()
+            DoubleTapAction.OPEN_MENU -> toggleMenu()
             DoubleTapAction.HIDE_AVATAR -> hideAndStop()
             DoubleTapAction.NONE -> Unit
         }
@@ -400,10 +442,32 @@ class FloatingAvatarService : Service() {
 
     private fun handleLongPress() {
         when (config.longPressAction) {
-            LongPressAction.OPEN_MENU -> openMenu()
+            LongPressAction.OPEN_MENU -> toggleMenu()
             LongPressAction.LOCK_SCREEN -> lockOrHint()
             LongPressAction.HIDE_AVATAR -> hideAndStop()
             LongPressAction.NONE -> Unit
+        }
+    }
+
+    private fun syncShakeListener() {
+        val want = adminMode && adminConfig.shakeToOpen
+        if (want == shakeWanted) return
+        shakeWanted = want
+        val manager = getSystemService(SensorManager::class.java)
+        if (want) {
+            val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            if (sensor == null) {
+                toast("This device has no accelerometer for shake gestures")
+                return
+            }
+            sensorManager = manager
+            shakeRegistered = runCatching {
+                manager.registerListener(shakeListener, sensor, SensorManager.SENSOR_DELAY_GAME)
+            }.getOrDefault(false)
+            if (!shakeRegistered) toast("Shake gesture could not be started")
+        } else {
+            if (shakeRegistered) runCatching { sensorManager?.unregisterListener(shakeListener) }
+            shakeRegistered = false
         }
     }
 
@@ -453,6 +517,8 @@ class FloatingAvatarService : Service() {
         scope.cancel()
         snapAnimator?.cancel()
         snapAnimator = null
+        if (shakeRegistered) runCatching { sensorManager?.unregisterListener(shakeListener) }
+        shakeRegistered = false
         runCatching { unregisterReceiver(stateReceiver) }
         avatarView?.let { view ->
             runCatching { windowManager.removeView(view) }

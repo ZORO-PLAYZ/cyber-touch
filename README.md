@@ -35,6 +35,7 @@ The app puts a fully customisable floating avatar on top of other apps. Tap it t
 ### Glass control menu (`MenuActivity`)
 - Translucent edge-to-edge Compose `Activity` opened by the avatar, positioned against the left or right screen edge depending on where the avatar is.
 - The menu activity has an empty task affinity, so tapping the avatar opens **only the quick menu over your current app** and never pulls the Cyber Touch main app to the foreground; dismissing the menu returns you to what you were doing.
+- **Tap-to-toggle:** tap the avatar once to open the menu; tap the same avatar again to close it. This works in normal and admin mode (single tap, double tap and long press menu actions all toggle instead of stacking menus).
 - Live header with mini avatar preview, navigation status and a recording indicator.
 - **Grid mode** (3–5 columns) or **list mode**; three icon styles (**Glass / Solid / Minimal**).
 - Default actions: Home, Back, Recents, Lock, Screenshot, Notifications, Quick Settings, Volume +/−, Brightness, Flashlight, Record, Wi‑Fi, Bluetooth, Mobile Data, Airplane, Apps (in-menu app drawer), Hide Avatar, Settings, plus any number of **custom app shortcuts**.
@@ -52,7 +53,18 @@ The app puts a fully customisable floating avatar on top of other apps. Tap it t
 ### Admin mode (optional, device-local)
 - A login page is reachable from the admin icon in the dashboard header. Normal users never need to sign in.
 - Signing in with the owner account (`Aizen`) switches the whole app and control menu to the **White Gold** theme (light cream-white surfaces, deep-gold text/borders, gold accents) and restores the previous theme when signing out.
+- After login the admin icon opens the full **Admin Console** (below) instead of the login page.
 - The credential is stored locally only as a salted SHA-256 hash (`AdminAuth.kt`); there is no server or network call. The credential check is an on-device personalisation lock, not a cryptographic security boundary.
+
+### Admin Console (owner-only)
+The admin panel is a separate command deck with real tools, not placeholder buttons:
+- **Voice automation** — tap **Speak a command** to launch the phone's speech recognizer, or type a command if no recognizer is installed. Natural phrases are matched offline by `VoiceCommandParser` and executed through the same `ActionDispatcher` as the control menu: Home, Back, Recents, Notifications, Quick Settings, Lock, Screenshot, Record/Stop, Flashlight, Volume ±, Brightness, Wi-Fi/Bluetooth/Mobile data/Airplane settings, Hide/Show avatar, open the control menu, open system settings, and **open any installed app by name** (e.g. "open youtube").
+- **Spoken replies** — optional Android `TextToSpeech` feedback reads command results aloud. TTS is on-device and no audio is stored.
+- **One-tap power grid** — 15 live action tiles with active-state highlighting (recording, torch) and the same permission/projection/brightness handling as the menu.
+- **Shake to toggle menu** — admin-only accelerometer gesture: shake the phone to open or close the floating control menu while the avatar service is running.
+- **Live diagnostics** — real measured UI frame rate, display refresh rate, 90/60 FPS target, overlay/accessibility/recording status, flashlight availability and device/Android version.
+- **Voice command reference** — the complete phrase list is shown in the panel so commands are discoverable.
+- No microphone permission is requested: voice input is delegated to the system recognizer activity, which owns the microphone and its privacy disclosure. The app still has **no `INTERNET` permission**; some speech recognizers may themselves use the network or need a downloaded offline language pack.
 
 ### Persistence
 - All settings are stored as a single JSON document in **Preferences DataStore** (`kotlinx-serialization`).
@@ -121,6 +133,7 @@ app/src/main/java/com/cybertouch/
     ├── theme/                        Colors, typography, Material theme, LocalThemeConfig
     ├── components/                   Glass cards, sliders, pickers, dialogs, AvatarPreview
     ├── screens/                      Dashboard, Avatar, MenuEditor, Animation, Theme, Permissions, AdminLogin
+    ├── admin/                        Admin Console + offline voice command parser
     └── menu/
         ├── MenuActivity.kt           Translucent menu activity + outcome handling
         ├── MenuViewModel.kt          Settings + installed apps state
@@ -199,9 +212,12 @@ You will need to configure a signing config to install the release APK. R8 minif
 - [ ] Screen recording: consent dialog → REC pill in menu → Stop from menu or notification → MP4 saved to `Movies/CyberTouch`; video-only.
 - [ ] Import PNG/JPG/WEBP and an animated GIF in Avatar Studio; resize, shape, border, glow, shadow; preview matches overlay.
 - [ ] Motion presets and toggles; confirm animation stops when screen is off (check via battery/visual after wake). On a 90 Hz+ panel check the avatar stays smooth at ~90 FPS (Developer options → Profile HWUI rendering / GPU rendering profile if available to inspect).
-- [ ] Open the admin page from the dashboard header, sign in as `Aizen`, confirm the White Gold theme applies across the studio and menu, then sign out and confirm the previous theme returns.
+- [ ] Open the admin page from the dashboard header, sign in as `Aizen`, confirm the White Gold theme applies across the studio, admin console and menu, then sign out and confirm the previous theme returns.
+- [ ] In the Admin Console, run voice commands (speak and typed fallback) for navigation, screenshot, recording, flashlight, brightness, app launch and settings; confirm permission dialogs appear honestly when a capability is missing.
+- [ ] Enable **Spoken replies** and confirm TTS reads results; disable it and confirm silence. Enable **Shake to toggle menu** and confirm shaking opens/closes the menu only while admin mode and the overlay are active.
+- [ ] Confirm the live FPS meter and display refresh diagnostics update, and the power-grid tiles reflect recording/torch active states.
 - [ ] Toggling any switch visibly changes its row fill/border and shows `ON`/`OFF`; verify each toggle persists after killing and reopening the app.
-- [ ] Tap the avatar from another app: only the control menu should appear over that app — the Cyber Touch main app must not open; dismissing the menu returns to the previous app.
+- [ ] Tap the avatar from another app: only the control menu should appear over that app — the Cyber Touch main app must not open; dismissing the menu returns to the previous app. Tap the avatar again while the menu is open and confirm it closes (test with the default single-tap action and with a configured double-tap action).
 - [ ] Menu Studio: add/remove/reorder/hide actions, add custom app shortcut, reset defaults; hidden actions stay hidden in the menu.
 - [ ] Theme presets + custom colours + profiles save/apply/delete.
 - [ ] Wi‑Fi/Bluetooth/Mobile data/Airplane actions open the corresponding system settings screens (documented OS restriction).

@@ -55,12 +55,36 @@ class MenuActivity : ComponentActivity() {
         const val EXTRA_AVATAR_Y = "extra_avatar_y"
         const val EXTRA_SIDE = "extra_side"
         const val EXTRA_AVATAR_SIZE = "extra_avatar_size"
+
+        @Volatile
+        private var current: java.lang.ref.WeakReference<MenuActivity>? = null
+
+        /** True while the translucent control menu is on screen. */
+        val isOpen: Boolean
+            get() {
+                val activity = current?.get() ?: return false
+                return !activity.isFinishing && !activity.isDestroyed
+            }
+
+        /**
+         * Finishes the open control menu, if any. Used by the floating avatar so a second
+         * tap on the avatar closes the menu it just opened (admin and normal modes alike).
+         */
+        fun closeIfOpen(): Boolean {
+            val activity = current?.get() ?: return false
+            if (activity.isFinishing || activity.isDestroyed) return false
+            activity.runOnUiThread {
+                if (!activity.isFinishing && !activity.isDestroyed) activity.finish()
+            }
+            return true
+        }
     }
 
     private var sideState by mutableIntStateOf(1)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        current = java.lang.ref.WeakReference(this)
         window.setBackgroundDrawableResource(android.R.color.transparent)
         sideState = intent?.getIntExtra(EXTRA_SIDE, 1) ?: 1
         enableEdgeToEdge(
@@ -93,6 +117,11 @@ class MenuActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         sideState = intent.getIntExtra(EXTRA_SIDE, 1)
+    }
+
+    override fun onDestroy() {
+        if (current?.get() === this) current = null
+        super.onDestroy()
     }
 }
 

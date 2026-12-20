@@ -7,6 +7,7 @@ import com.cybertouch.CyberTouchApp
 import com.cybertouch.core.AppShortcutLoader
 import com.cybertouch.core.InstalledApp
 import com.cybertouch.data.ActionType
+import com.cybertouch.data.AdminConfig
 import com.cybertouch.data.AnimationPreset
 import com.cybertouch.data.AppSettings
 import com.cybertouch.data.AvatarConfig
@@ -135,6 +136,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 preAdminTheme = null
             )
         }
+    }
+
+    fun updateAdmin(transform: (AdminConfig) -> AdminConfig) {
+        update { it.copy(admin = transform(it.admin)) }
+    }
+
+    fun setShakeToOpen(enabled: Boolean) {
+        updateAdmin { it.copy(shakeToOpen = enabled) }
+    }
+
+    fun setSpokenFeedback(enabled: Boolean) {
+        updateAdmin { it.copy(spokenFeedback = enabled) }
     }
 
     // ------------------------------------------------------------------ Menu

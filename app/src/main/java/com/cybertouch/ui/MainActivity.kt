@@ -56,6 +56,7 @@ import com.cybertouch.CyberTouchApp
 import com.cybertouch.core.PermissionUtils
 import com.cybertouch.data.ThemeConfig
 import com.cybertouch.service.FloatingAvatarService
+import com.cybertouch.ui.admin.AdminPanelScreen
 import com.cybertouch.ui.components.CyberBackground
 import com.cybertouch.ui.screens.AdminLoginScreen
 import com.cybertouch.ui.screens.AnimationScreen
@@ -171,19 +172,24 @@ private fun AppScaffold(viewModel: MainViewModel, theme: ThemeConfig) {
                 }
             }
             composable("admin") {
-                AdminLoginScreen(
-                    viewModel = viewModel,
-                    settings = settings,
-                    onBack = {
-                        if (!navController.popBackStack()) navController.navigate("home")
-                    },
-                    onLoggedIn = {
-                        navController.navigate("home") {
-                            popUpTo("home") { inclusive = true }
-                            launchSingleTop = true
+                if (settings.adminMode) {
+                    AdminPanelScreen(
+                        viewModel = viewModel,
+                        settings = settings,
+                        onBack = {
+                            if (!navController.popBackStack()) navController.navigate("home")
                         }
-                    }
-                )
+                    )
+                } else {
+                    AdminLoginScreen(
+                        viewModel = viewModel,
+                        settings = settings,
+                        onBack = {
+                            if (!navController.popBackStack()) navController.navigate("home")
+                        },
+                        onLoggedIn = { }
+                    )
+                }
             }
         }
 

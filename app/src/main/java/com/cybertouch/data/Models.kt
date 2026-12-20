@@ -124,6 +124,14 @@ data class Profile(
 )
 
 @Serializable
+data class AdminConfig(
+    /** Shake the phone to open/close the control menu (admin mode only). */
+    val shakeToOpen: Boolean = false,
+    /** Read voice command results aloud using Android TextToSpeech. */
+    val spokenFeedback: Boolean = false
+)
+
+@Serializable
 data class AppSettings(
     val avatar: AvatarConfig = AvatarConfig(),
     val theme: ThemeConfig = ThemeConfig(),
@@ -135,7 +143,9 @@ data class AppSettings(
     /** Local admin session. The admin account is a device-local easter egg, not a security boundary. */
     val adminMode: Boolean = false,
     /** Theme restored when the admin logs out. */
-    val preAdminTheme: ThemeConfig? = null
+    val preAdminTheme: ThemeConfig? = null,
+    /** Admin-only automation preferences. */
+    val admin: AdminConfig = AdminConfig()
 ) {
     companion object {
         fun defaultMenu(): List<MenuItemConfig> = listOf(
