@@ -29,7 +29,16 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleDebug
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "::warning::assembleDebug failed on attempt $attempt, retrying in 20s"
+            sleep 20
+          done
 
       - name: Collect artifact
         run: |

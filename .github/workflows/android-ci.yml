@@ -38,7 +38,19 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: |
+          # Maven Central occasionally answers 429 under parallel CI load;
+          # retry the build a couple of times before failing the job.
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" = 3 ]; then
+              exit 1
+            fi
+            echo "::warning::assembleDebug failed on attempt $attempt (likely transient network error), retrying in 20s"
+            sleep 20
+          done
 
       - name: Lint (report only)
         run: ./gradlew --no-daemon lintDebug
