@@ -1,0 +1,15 @@
+CYBER TOUCH
+Copyright 2026 The CYBER TOUCH Project
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party components distributed with or linked into this application:
+
+- AndroidX / Jetpack Compose (Apache License 2.0) — https://developer.android.com/jetpack
+- Kotlin, kotlinx.coroutines, kotlinx.serialization (Apache License 2.0) — https://kotlinlang.org
+- android-gif-drawable by Karol Wrótniak (Apache License 2.0, MIT for some parts)
+  https://github.com/koral--/android-gif-drawable
+- Material Icons Extended (Apache License 2.0) — https://fonts.google.com/icons
+
+Android is a trademark of Google LLC. CYBER TOUCH is not affiliated with,
+endorsed by, or sponsored by Google or Apple Inc.

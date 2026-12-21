@@ -1,0 +1,98 @@
+name: Bug report
+description: Something behaves incorrectly on your device
+title: "[bug] "
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Overlay and accessibility behaviour varies a lot
+        between OEM skins, so the details below really matter.
+
+        Before filing, please check `docs/TESTING.md` — it lists behaviours that
+        are expected limitations rather than bugs (for example Wi-Fi/Bluetooth
+        actions opening system settings).
+
+  - type: input
+    id: version
+    attributes:
+      label: CYBER TOUCH version
+      description: Found in the app dashboard footer or in the APK name.
+      placeholder: 1.0.1 (versionCode 2)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Pixel 7, Android 15 / Samsung S23, One UI 6.1 (Android 14)
+    validations:
+      required: true
+
+  - type: input
+    id: build
+    attributes:
+      label: How did you install it?
+      placeholder: CI artifact / self-built debug APK / Android Studio run
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Enable overlay permission
+        2. Tap the avatar
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+
+  - type: dropdown
+    id: capabilities
+    attributes:
+      label: Which optional capabilities were enabled?
+      multiple: true
+      options:
+        - Display over other apps
+        - Accessibility service
+        - Device administrator
+        - Modify system settings (brightness)
+        - Notification permission
+        - None of the above
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: logcat output
+      description: |
+        `adb logcat -s com.cybertouch:V AndroidRuntime:E` while reproducing.
+        Please remove anything personal before pasting.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues for duplicates.
+          required: true
+        - label: This is not a security issue (those go through SECURITY.md).
+          required: true

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-label="CYBER TOUCH — floating control, reimagined">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05070f"/>
+      <stop offset="0.55" stop-color="#0a1020"/>
+      <stop offset="1" stop-color="#120a24"/>
+    </linearGradient>
+
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#38f6ff"/>
+      <stop offset="0.5" stop-color="#7b6bff"/>
+      <stop offset="1" stop-color="#ff4fd8"/>
+    </linearGradient>
+
+    <radialGradient id="orb" cx="0.35" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.35" stop-color="#7ce8ff" stop-opacity="0.30"/>
+      <stop offset="0.72" stop-color="#2a2f6b" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#080b18" stop-opacity="0.92"/>
+    </radialGradient>
+
+    <radialGradient id="glowCyan" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38f6ff" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#38f6ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="glowMagenta" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff4fd8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="underline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38f6ff"/>
+      <stop offset="0.5" stop-color="#7b6bff"/>
+      <stop offset="1" stop-color="#ff4fd8" stop-opacity="0"/>
+    </linearGradient>
+
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#8fb8ff" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="520" rx="28" fill="url(#bg)"/>
+  <rect width="1600" height="520" rx="28" fill="url(#grid)"/>
+
+  <ellipse cx="300" cy="250" rx="360" ry="300" fill="url(#glowCyan)"/>
+  <ellipse cx="1180" cy="180" rx="420" ry="280" fill="url(#glowMagenta)"/>
+
+  <!-- floating avatar orb -->
+  <g>
+    <circle cx="300" cy="252" r="118" fill="none" stroke="url(#rim)" stroke-opacity="0.55" stroke-width="2"/>
+    <circle cx="300" cy="252" r="132" fill="none" stroke="url(#rim)" stroke-opacity="0.16" stroke-width="1"/>
+    <circle cx="300" cy="252" r="104" fill="url(#orb)"/>
+    <path d="M232 214a86 86 0 0 1 96-28" fill="none" stroke="#ffffff" stroke-opacity="0.75" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="352" cy="196" r="7" fill="#ffffff" fill-opacity="0.9"/>
+    <path d="M300 120a132 132 0 0 1 114 66" fill="none" stroke="url(#rim)" stroke-opacity="0.85" stroke-width="3" stroke-linecap="round"/>
+    <path d="M168 320a132 132 0 0 1-16-64" fill="none" stroke="url(#rim)" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="414" cy="186" r="5" fill="#38f6ff"/>
+    <circle cx="168" cy="330" r="4" fill="#ff4fd8"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="486" y="250" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="4" fill="#ffffff">CYBER TOUCH</text>
+  <rect x="490" y="272" width="560" height="5" rx="2.5" fill="url(#underline)"/>
+
+  <text x="490" y="326" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="500" fill="#9fb2d4">A neon glass AssistiveTouch alternative for Android.</text>
+
+  <!-- stack pills -->
+  <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" font-weight="600" fill="#cfe0ff">
+    <rect x="490" y="362" width="104" height="38" rx="19" fill="#38f6ff" fill-opacity="0.10" stroke="#38f6ff" stroke-opacity="0.45"/>
+    <text x="514" y="387">Kotlin</text>
+
+    <rect x="606" y="362" width="196" height="38" rx="19" fill="#7b6bff" fill-opacity="0.12" stroke="#7b6bff" stroke-opacity="0.45"/>
+    <text x="630" y="387">Jetpack Compose</text>
+
+    <rect x="814" y="362" width="90" height="38" rx="19" fill="#ff4fd8" fill-opacity="0.10" stroke="#ff4fd8" stroke-opacity="0.40"/>
+    <text x="838" y="387">MVVM</text>
+
+    <rect x="916" y="362" width="134" height="38" rx="19" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.22"/>
+    <text x="940" y="387">minSdk 26</text>
+  </g>
+
+  <text x="1500" y="96" text-anchor="end" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#6f86ad">v1.0.1</text>
+</svg>

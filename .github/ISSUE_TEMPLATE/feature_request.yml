@@ -1,0 +1,60 @@
+name: Feature request
+description: Suggest an action, customisation option or improvement
+title: "[feat] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CYBER TOUCH only ships features that can be implemented with documented
+        Android APIs and that tell the truth when the platform blocks something.
+        Requests that need root, `INTERNET` or accessibility window content are
+        usually out of scope — but say what you want and why, and it can be
+        discussed.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      placeholder: When I use the menu one-handed I cannot reach ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Avatar / overlay
+        - Control menu
+        - Motion engine
+        - Themes and profiles
+        - Permissions / system actions
+        - Admin console
+        - Build, docs or tooling
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: This can work without the INTERNET permission.
+          required: true
+        - label: This does not require reading other apps' window content.
+          required: true

@@ -1,12 +1,29 @@
+# Gradle / build output
 *.iml
 .gradle
-/local.properties
-/.idea
-.DS_Store
 /build
 /app/build
-/.kotlin
 /captures
-.externalNativeBuild
-.cxx
+/.kotlin
+/.externalNativeBuild
+/.cxx
+dist/
+
+# Local machine configuration
+/local.properties
 local.properties
+/.idea
+
+# Signing material — never commit these
+keystore.properties
+*.jks
+*.keystore
+
+# OS noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Signing / release artefacts
+*.apk
+*.aab

@@ -1,0 +1,18 @@
+# Normalise line endings so the repo builds identically everywhere.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+gradlew text eol=lf
+
+*.jar binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.apk binary
+*.jks binary
+*.keystore binary
+
+# Keep generated Kotlin/Java sources from being counted as documentation.
+app/src/main/java/** linguist-language=Kotlin
+docs/** linguist-documentation
