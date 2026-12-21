@@ -1,21 +1,23 @@
 version: 2
 
 updates:
+  # Gradle dependencies are pinned to a tested toolchain (AGP 8.5.2,
+  # Kotlin 2.0.0, compileSdk 35). Only patch updates are proposed automatically;
+  # major and minor bumps are evaluated by hand in a pull request.
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
     groups:
-      androidx-compose:
+      gradle-patch:
         patterns:
-          - 'androidx.compose*'
-          - 'androidx.activity*'
-          - 'androidx.lifecycle*'
-      kotlin:
-        patterns:
-          - 'org.jetbrains.kotlin*'
-          - 'org.jetbrains.kotlinx*'
+          - "*"
 
   - package-ecosystem: github-actions
     directory: /
