@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Toolchain maintenance: Kotlin 2.0.21, android-gif-drawable 1.2.33 and
+  GitHub Actions workflow updates (`setup-java` v6, `upload-artifact` v7,
+  `gradle/actions` v6).
+- CI now retries the debug build on transient Maven Central `429` responses and
+  Dependabot is limited to patch-level Gradle updates for the pinned toolchain.
+
 ### Planned
 - Real-device validation pass for every row of the [testing checklist](docs/TESTING.md).
 - Release signing configuration and a signed APK/AAB pipeline.

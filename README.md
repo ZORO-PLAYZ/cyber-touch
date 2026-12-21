@@ -5,7 +5,7 @@
 <br>
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.0-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-BOM%202024.10.01-4285F4?logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
 [![Architecture](https://img.shields.io/badge/architecture-MVVM-7B6BFF)](docs/ARCHITECTURE.md)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
@@ -70,7 +70,7 @@ three rules:
 |---|---|
 | Version | `1.0.1` (`versionCode 2`) |
 | Min / target SDK | 26 / 35 |
-| Language / UI | Kotlin 2.0.0 · Jetpack Compose (BOM 2024.10.01) |
+| Language / UI | Kotlin 2.0.21 · Jetpack Compose (BOM 2024.10.01) |
 | Build verified with | Gradle 8.7 · AGP 8.5.2 · JDK 17 |
 | Output | `app/build/outputs/apk/debug/app-debug.apk` |
 | Release build | Configured with R8 + resource shrinking, **no signing config yet** |

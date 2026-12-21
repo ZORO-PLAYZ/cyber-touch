@@ -7,7 +7,7 @@
 | JDK | 17 |
 | Gradle | 8.7 (wrapper) |
 | Android Gradle Plugin | 8.5.2 |
-| Kotlin | 2.0.0 |
+| Kotlin | 2.0.21 |
 | Compose BOM | 2024.10.01 |
 | compileSdk / targetSdk | 35 |
 | minSdk | 26 |
